@@ -1,0 +1,3 @@
+* text=auto
+/data/**/*.csv -text
+/data/*.csv -text

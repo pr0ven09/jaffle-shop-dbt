@@ -6,7 +6,7 @@ Jaffle Shop is a fictional online store. Finance tracks daily revenue and distin
 
 The data arrives in two batches. Each contains order and payment changes from PostgreSQL and a full customer export. Finance pulled its own figures directly from the application for April 10–16, 2018.
 
-## Our approach
+## My approach
 
 Python loads each batch into DuckDB. The warehouse separates raw events, current records and daily totals so a discrepancy can be traced back to the original transactions.
 
@@ -18,9 +18,13 @@ Python loads each batch into DuckDB. The warehouse separates raw events, current
 
 ## Results
 
-Weekly revenue came to 93,556 USD against Finance’s 95,315 USD, a **$1,759 shortfall**.
+After both batches, `daily_revenue` showed **$93,556** for April 10–16. The incremental build matched a full refresh row for row across all five models checked.
 
-All five models matched a full refresh of the same inputs. The reconciliation test then compared daily totals by payment method against Finance’s report. Revenue and order counts agreed on 27 of 31 rows. All four differences fell on **April 13**.
+### Reconciliation with Finance
+
+Finance reported **$95,315** for the same week. The reconciliation test compared revenue and order counts by date and payment method.
+
+Of the 31 rows, 27 matched. The other four accounted for the entire **$1,759 shortfall** and all fell on **April 13**.
 
 | April 13 | Orders (dbt) | Orders (Finance) | dbt (USD) | Finance (USD) | Shortfall (USD) |
 | --- | ---: | ---: | ---: | ---: | ---: |

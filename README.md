@@ -1,26 +1,38 @@
-# Jaffle Shop | Daily revenue pipeline
+# Daily revenue at Jaffle Shop
 
-This dbt project reconstructs current orders and payments, tracks customer history and reconciles daily revenue with Finance’s application extract. Python loads two sequential deliveries into DuckDB.
+Jaffle Shop is a fictional online store. Its Finance team tracks revenue by the day an order was placed. If a customer orders on Friday and pays on Saturday, the payment counts toward Friday’s sales. If they return the order a week later, Friday’s total changes again.
 
-[Pipeline design and reconciliation](docs/index.html) · [Batch 1 output](evidence/batch_1.txt) · [Batch 2 output](evidence/batch_2.txt)
+I built this pipeline to keep those daily totals up to date. Python loads each batch into DuckDB. The dbt models update the affected orders and payments, then rebuild the report so earlier days reflect any corrections.
 
-Open the HTML document locally for the data assessment, model lineage and searchable source.
+## How the pipeline handles late updates
 
-## Project structure
+In the first batch, order **439** was already marked `completed`. In the second, an older `shipped` event arrived for the same order. Had I used arrival time, the order would have gone backwards.
 
-- **Raw.** [load.py](load.py) appends order and payment events for replay. It archives each full customer export before the next replaces it. The [initial dataset](NOTICE.md) comes from [Storio’s Jaffle Shop seeds](https://github.com/albumprinter/Storio-DataEngineer-TechAssignment/tree/main/seeds).
-- **State and history.** [Incremental models](models/state/) retain delete markers so late events cannot restore deleted records. The [customer snapshot](snapshots/customer_history.sql) tracks observed changes by `updated_at`. Finance receives only ID and current test flag. [Support](models/privacy/customers_masked.sql) receives masked contact fields.
-- **Reporting.** The [mart](models/reporting/daily_revenue.sql) rebuilds to restate earlier dates after corrections. It counts distinct orders and sums successful payments in USD by UTC order date and method. It excludes deleted records, returned orders and current test accounts. Three orders without a match on `orders.user_id = customers.id` remain eligible.
+I kept the raw events so dbt can check the history of each ID in the incoming batch. The incremental models keep the event with the highest PostgreSQL log sequence number (LSN), including deletes. That prevents a late update from restoring a deleted record, provided the source preserves LSNs on replay.
 
-## Incremental strategy and failure modes
+Customers arrive in a daily export. A dbt snapshot keeps their history, while Finance sees only the ID and current test flag. An incomplete export can make a missing customer look deleted.
 
-The [CDC macro](macros/current.sql) reranks retained events for incoming IDs by descending source LSN. Per-key `delete+insert` handles late arrivals. New CDC fields such as `gateway` land as text and propagate through `append_new_columns` to internal state only.
+The report sums successful payments and counts distinct orders by UTC order date and payment method. It excludes deleted records, returned orders and test accounts. I kept three orders with no matching customer and flagged them for review.
 
-Conflicting replays or incomparable LSNs can select the wrong state. An incomplete customer export can close valid versions. Changes between exports may go unobserved.
+## What happened on April 13?
 
-## Run and verify
+For April 10–16, 2018, my report showed 93,556 USD against Finance’s 95,315 USD. I traced the entire **$1,759 shortfall** to four payment methods on April 13. The other 27 rows matched.
 
-Python 3.12, PowerShell, repository root. On POSIX use `.venv/bin/python`.
+| Payment method | dbt orders | Finance orders | dbt (USD) | Finance (USD) | Gap (USD) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bank transfer | 42 | 52 | 1,461 | 1,592 | 131 |
+| Coupon | 48 | 57 | 805 | 944 | 139 |
+| Credit card | 240 | 279 | 7,862 | 9,086 | 1,224 |
+| Gift card | 30 | 40 | 1,059 | 1,324 | 265 |
+| **April 13 total** | | | **11,187** | **12,946** | **1,759** |
+
+Between 09:59:15 and 14:00:15 UTC, the store recorded 214 order events but no payment events. To allow for late payments, I checked each order against the full payment history. All 66 orders with no matching payment fell within that gap.
+
+Seven were returned. I’d check the other 59 against the application’s payment ledger next. A gap in the payment feed is the most likely explanation, but daily totals alone can’t tell us which transactions were missed.
+
+## Run it locally
+
+Run these commands from the project folder in PowerShell with Python 3.12.
 
 ```powershell
 python -m venv .venv
@@ -30,24 +42,6 @@ python -m venv .venv
 .\.venv\Scripts\python.exe verify.py
 ```
 
-Without `--batch`, [run.py](run.py) processes consecutive pending deliveries. It skips unchanged batches, rejects changed checksums and promotes successful builds atomically. Logs go to `runs/`.
+The last command compares the incremental results with a full refresh on a copy of the database. All five models matched.
 
-[Verification](verify.py) preserves the snapshot on an isolated copy. Bidirectional `EXCEPT ALL` found [zero differences](evidence/parity.txt) across both state tables, both live views and the mart after a [full refresh](evidence/refresh.txt).
-
-## Finance reconciliation
-
-April 10–16, 2018 · Mart **$93,556** · Finance **$95,315**. Of 31 groups, 27 matched. All [four exceptions](evidence/finance_2.csv) occurred on April 13. Pairs show mart / Finance.
-
-| Method | Orders | USD | Shortfall |
-| --- | ---: | ---: | ---: |
-| Bank transfer | 42 / 52 | 1,461 / 1,592 | $131 |
-| Coupon | 48 / 57 | 805 / 944 | $139 |
-| Credit card | 240 / 279 | 7,862 / 9,086 | $1,224 |
-| Gift card | 30 / 40 | 1,059 / 1,324 | $265 |
-| **Total USD** | | **11,187 / 12,946** | **$1,759** |
-
-A payment CDC gap is the likely cause. Between 09:59:15 and 14:00:15 UTC, the feed contains 214 order events and no intervening payment events. [All 66 live orders without raw payments](analysis/reconciliation.sql) originated in that interval. Seven were returned. The aggregate extract cannot establish the missing amount per order.
-
-## Next steps
-
-Reconcile the remaining 59 completed orders against the payment ledger and replay confirmed gaps. Require Finance approval for unresolved exceptions before publication. Restrict access to raw exports and snapshot history.
+The build logs and comparisons are in `evidence/`. The pipeline diagram and SQL are in `docs/index.html`.

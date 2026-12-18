@@ -1,0 +1,10 @@
+jaffle_shop:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('SHOP_DB', 'warehouse.duckdb') }}"
+      schema: analytics
+      threads: 2
+      settings:
+        TimeZone: UTC

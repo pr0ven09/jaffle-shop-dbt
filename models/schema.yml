@@ -1,0 +1,24 @@
+version: 2
+models:
+  - name: int_orders
+    columns:
+      - name: id
+        data_tests: [unique, not_null]
+  - name: int_payments
+    columns:
+      - name: id
+        data_tests: [unique, not_null]
+  - name: customers
+    columns:
+      - name: id
+        data_tests: [unique, not_null]
+  - name: orders
+    columns:
+      - name: id
+        data_tests: [unique, not_null]
+  - name: payments
+    columns:
+      - name: id
+        data_tests: [unique, not_null]
+  - name: daily_revenue
+    description: Successful USD payments grouped by UTC order date and payment method.

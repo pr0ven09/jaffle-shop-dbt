@@ -1,0 +1,22 @@
+name: jaffle_shop
+version: '1.0.0'
+profile: jaffle_shop
+analysis-paths: ["analysis"]
+
+models:
+  jaffle_shop:
+    +materialized: view
+    state:
+      +materialized: incremental
+      +unique_key: id
+      +incremental_strategy: delete+insert
+      +on_schema_change: append_new_columns
+
+vars:
+  customer_masking:
+    first_name: initial
+    last_name: initial
+    email: redact
+    phone: phone_prefix
+  # Additional approved fields in the raw customer export.
+  customer_control_fields: [id, is_test, created_at, updated_at]

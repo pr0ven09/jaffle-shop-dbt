@@ -1,38 +1,44 @@
 # Daily revenue at Jaffle Shop
 
-Jaffle Shop is a fictional online store. Its Finance team tracks revenue by the day an order was placed. If a customer orders on Friday and pays on Saturday, the payment counts toward Friday’s sales. If they return the order a week later, Friday’s total changes again.
+## Context
 
-I built this pipeline to keep those daily totals up to date. Python loads each batch into DuckDB. The dbt models update the affected orders and payments, then rebuild the report so earlier days reflect any corrections.
+Jaffle Shop is a fictional online store. Finance tracks daily revenue and distinct orders by payment method. On order 1377, the customer used a coupon and paid the balance by card. The order counts once under each method, with revenue split between the two.
 
-## How the pipeline handles late updates
+The data arrives in two batches. Each contains order and payment changes from PostgreSQL and a full customer export. Finance pulled its own figures directly from the application for April 10–16, 2018.
 
-In the first batch, order **439** was already marked `completed`. In the second, an older `shipped` event arrived for the same order. Had I used arrival time, the order would have gone backwards.
+## Our approach
 
-I kept the raw events so dbt can check the history of each ID in the incoming batch. The incremental models keep the event with the highest PostgreSQL log sequence number (LSN), including deletes. That prevents a late update from restoring a deleted record, provided the source preserves LSNs on replay.
+Python loads each batch into DuckDB. The warehouse separates raw events, current records and daily totals so a discrepancy can be traced back to the original transactions.
 
-Customers arrive in a daily export. A dbt snapshot keeps their history, while Finance sees only the ID and current test flag. An incomplete export can make a missing customer look deleted.
+**Incremental updates.** The raw layer keeps every event. For each order or payment ID in the new batch, dbt selects the change with the highest log sequence number (LSN) across its full history. This keeps order 439 `completed` even though an older `shipped` event arrived in batch 2. Keeping delete markers also prevents stale updates from restoring deleted records. Replays must preserve the original LSNs.
 
-The report sums successful payments and counts distinct orders by UTC order date and payment method. It excludes deleted records, returned orders and test accounts. I kept three orders with no matching customer and flagged them for review.
+**Customer history.** A dbt snapshot tracks changes between exports. An incomplete export can make a customer appear deleted. Finance sees only the customer ID and current test flag.
 
-## What happened on April 13?
+**Daily revenue.** The report rebuilds after each batch so late payments and returns can change earlier totals. It sums successful payments by UTC order date and method, excluding deleted records, returned orders and test accounts. Three orders have no matching customer. The report keeps them eligible and a test flags them for review.
 
-For April 10–16, 2018, my report showed 93,556 USD against Finance’s 95,315 USD. I traced the entire **$1,759 shortfall** to four payment methods on April 13. The other 27 rows matched.
+## Results
 
-| Payment method | dbt orders | Finance orders | dbt (USD) | Finance (USD) | Gap (USD) |
+Weekly revenue came to 93,556 USD against Finance’s 95,315 USD, a **$1,759 shortfall**.
+
+All five models matched a full refresh of the same inputs. The reconciliation test then compared daily totals by payment method against Finance’s report. Revenue and order counts agreed on 27 of 31 rows. All four differences fell on **April 13**.
+
+| April 13 | Orders (dbt) | Orders (Finance) | dbt (USD) | Finance (USD) | Shortfall (USD) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Bank transfer | 42 | 52 | 1,461 | 1,592 | 131 |
 | Coupon | 48 | 57 | 805 | 944 | 139 |
 | Credit card | 240 | 279 | 7,862 | 9,086 | 1,224 |
 | Gift card | 30 | 40 | 1,059 | 1,324 | 265 |
-| **April 13 total** | | | **11,187** | **12,946** | **1,759** |
+| **Total** | | | **11,187** | **12,946** | **1,759** |
 
-Between 09:59:15 and 14:00:15 UTC, the store recorded 214 order events but no payment events. To allow for late payments, I checked each order against the full payment history. All 66 orders with no matching payment fell within that gap.
+### Tracing the shortfall
 
-Seven were returned. I’d check the other 59 against the application’s payment ledger next. A gap in the payment feed is the most likely explanation, but daily totals alone can’t tell us which transactions were missed.
+On April 13, the payment feed went quiet for just over four hours. Between 09:59:15 and 14:00:15 UTC, the order feed recorded 214 events. To allow for late payments, the next check looked for each order ID in the full payment history across both batches. All 66 orders without a payment record were placed during that gap.
 
-## Run it locally
+Seven were returned. Missing payment events are the most likely cause of the shortfall. The next step is to check the **59 completed orders** against the application’s payment ledger to establish how much of the difference they explain.
 
-Run these commands from the project folder in PowerShell with Python 3.12.
+## Run locally
+
+From the project folder in PowerShell with Python 3.12, run the batches in order.
 
 ```powershell
 python -m venv .venv
@@ -42,6 +48,4 @@ python -m venv .venv
 .\.venv\Scripts\python.exe verify.py
 ```
 
-The last command compares the incremental results with a full refresh on a copy of the database. All five models matched.
-
-The build logs and comparisons are in `evidence/`. The pipeline diagram and SQL are in `docs/index.html`.
+The two build logs and comparison results are in `evidence/`. The pipeline diagram and SQL are in `docs/index.html`.

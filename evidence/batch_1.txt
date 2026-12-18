@@ -1,0 +1,99 @@
+08:15:52  Running with dbt=1.12.8
+08:15:53  Registered adapter: duckdb=1.12.0
+08:15:53  Unable to do partial parsing because saved manifest not found. Starting full parse.
+08:15:55  Found 7 models, 1 snapshot, 1 analysis, 20 data tests, 5 sources, 532 macros
+08:15:55
+08:15:55  Concurrency: 2 threads (target='local')
+08:15:55
+08:15:55  1 of 28 START sql incremental model analytics.int_orders ....................... [RUN]
+08:15:55  2 of 28 START sql incremental model analytics.int_payments ..................... [RUN]
+08:15:56  2 of 28 OK created sql incremental model analytics.int_payments ................ [OK 2073 in 0.27s]
+08:15:56  3 of 28 START test customer_schema_drift ....................................... [RUN]
+08:15:56  1 of 28 OK created sql incremental model analytics.int_orders .................. [OK 1774 in 0.29s]
+08:15:56  4 of 28 START test invalid_cdc ................................................. [RUN]
+08:15:56  3 of 28 PASS customer_schema_drift ............................................. [PASS in 0.07s]
+08:15:56  4 of 28 PASS invalid_cdc ....................................................... [PASS in 0.06s]
+08:15:56  5 of 28 START test payment_gap ................................................. [RUN]
+08:15:56  6 of 28 START test not_null_int_payments_id .................................... [RUN]
+08:15:56  6 of 28 PASS not_null_int_payments_id .......................................... [PASS in 0.05s]
+08:15:56  7 of 28 START test unique_int_payments_id ...................................... [RUN]
+08:15:56  7 of 28 PASS unique_int_payments_id ............................................ [PASS in 0.03s]
+08:15:56  8 of 28 START test not_null_int_orders_id ...................................... [RUN]
+08:15:56  5 of 28 WARN 1 payment_gap ..................................................... [WARN 1 in 0.10s]
+08:15:56  9 of 28 START test unique_int_orders_id ........................................ [RUN]
+08:15:56  9 of 28 PASS unique_int_orders_id .............................................. [PASS in 0.02s]
+08:15:56  10 of 28 START snapshot restricted.customer_history ............................ [RUN]
+08:15:56  8 of 28 PASS not_null_int_orders_id ............................................ [PASS in 0.06s]
+08:15:56  11 of 28 START sql view model analytics.payments ............................... [RUN]
+08:15:56  11 of 28 OK created sql view model analytics.payments .......................... [OK in 0.09s]
+08:15:56  12 of 28 START sql view model analytics.orders ................................. [RUN]
+08:15:56  10 of 28 OK snapshotted restricted.customer_history ............................ [OK 500 in 0.14s]
+08:15:56  13 of 28 START test not_null_payments_id ....................................... [RUN]
+08:15:56  12 of 28 OK created sql view model analytics.orders ............................ [OK in 0.04s]
+08:15:56  14 of 28 START test unique_payments_id ......................................... [RUN]
+08:15:56  13 of 28 PASS not_null_payments_id ............................................. [PASS in 0.03s]
+08:15:56  15 of 28 START test current_customers .......................................... [RUN]
+08:15:56  14 of 28 PASS unique_payments_id ............................................... [PASS in 0.03s]
+08:15:56  16 of 28 START test customer_history_intervals ................................. [RUN]
+08:15:56  15 of 28 PASS current_customers ................................................ [PASS in 0.03s]
+08:15:56  17 of 28 START test invalid_states ............................................. [RUN]
+08:15:56  17 of 28 PASS invalid_states ................................................... [PASS in 0.02s]
+08:15:56  18 of 28 START test missing_payments ........................................... [RUN]
+08:15:56  16 of 28 PASS customer_history_intervals ....................................... [PASS in 0.04s]
+08:15:56  19 of 28 START test not_null_orders_id ......................................... [RUN]
+08:15:56  19 of 28 PASS not_null_orders_id ............................................... [PASS in 0.02s]
+08:15:56  20 of 28 START test unique_orders_id ........................................... [RUN]
+08:15:56  18 of 28 WARN 66 missing_payments .............................................. [WARN 66 in 0.05s]
+08:15:56  21 of 28 START sql view model analytics.customers .............................. [RUN]
+08:15:56  20 of 28 PASS unique_orders_id ................................................. [PASS in 0.03s]
+08:15:56  22 of 28 START sql view model analytics.customers_masked ....................... [RUN]
+08:15:56  22 of 28 OK created sql view model analytics.customers_masked .................. [OK in 0.04s]
+08:15:56  21 of 28 OK created sql view model analytics.customers ......................... [OK in 0.05s]
+08:15:56  23 of 28 START test consumer_columns ........................................... [RUN]
+08:15:56  24 of 28 START test missing_customers .......................................... [RUN]
+08:15:56  23 of 28 PASS consumer_columns ................................................. [PASS in 0.03s]
+08:15:56  25 of 28 START test not_null_customers_id ...................................... [RUN]
+08:15:56  24 of 28 WARN 2 missing_customers .............................................. [WARN 2 in 0.05s]
+08:15:56  26 of 28 START test unique_customers_id ........................................ [RUN]
+08:15:56  25 of 28 PASS not_null_customers_id ............................................ [PASS in 0.03s]
+08:15:56  26 of 28 PASS unique_customers_id .............................................. [PASS in 0.02s]
+08:15:56  27 of 28 START sql table model analytics.daily_revenue ......................... [RUN]
+08:15:56  27 of 28 OK created sql table model analytics.daily_revenue .................... [OK 105 in 0.06s]
+08:15:56  28 of 28 START test revenue_grain .............................................. [RUN]
+08:15:56  28 of 28 PASS revenue_grain .................................................... [PASS in 0.01s]
+08:15:56
+08:15:56  Finished running 2 incremental models, 1 snapshot, 1 table model, 20 data tests, 4 view models in 0 hours 0 minutes and 1.28 seconds (1.28s).
+08:15:57
+08:15:57  Completed with 3 warnings:
+08:15:57
+08:15:57  [WARNING]: in test payment_gap (tests/payment_gap.sql)
+08:15:57  [WARNING]: Got 1 result, configured to warn if != 0
+08:15:57
+08:15:57    compiled code at target/compiled/jaffle_shop/tests/payment_gap.sql
+08:15:57
+08:15:57    See test failures:
+  -------------------------------------------------------------------
+  select * from "warehouse"."analytics_dbt_test__audit"."payment_gap"
+  -------------------------------------------------------------------
+08:15:57
+08:15:57  [WARNING]: in test missing_payments (tests/missing_payments.sql)
+08:15:57  [WARNING]: Got 66 results, configured to warn if != 0
+08:15:57
+08:15:57    compiled code at target/compiled/jaffle_shop/tests/missing_payments.sql
+08:15:57
+08:15:57    See test failures:
+  ------------------------------------------------------------------------
+  select * from "warehouse"."analytics_dbt_test__audit"."missing_payments"
+  ------------------------------------------------------------------------
+08:15:57
+08:15:57  [WARNING]: in test missing_customers (tests/missing_customers.sql)
+08:15:57  [WARNING]: Got 2 results, configured to warn if != 0
+08:15:57
+08:15:57    compiled code at target/compiled/jaffle_shop/tests/missing_customers.sql
+08:15:57
+08:15:57    See test failures:
+  -------------------------------------------------------------------------
+  select * from "warehouse"."analytics_dbt_test__audit"."missing_customers"
+  -------------------------------------------------------------------------
+08:15:57
+08:15:57  Done. PASS=25 WARN=3 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=28

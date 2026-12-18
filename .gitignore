@@ -18,3 +18,16 @@ runs/
 /data/batch_*/
 !/data/batch_1/
 !/data/batch_2/
+# Local credentials and development settings
+.envrc
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+.dbt/
+profiles.local.yml
+credentials.*
+secrets.*
+venv/
+.idea/

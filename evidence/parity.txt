@@ -1,0 +1,5 @@
+int_orders: 3055 incremental rows, 0 differences
+int_payments: 3633 incremental rows, 0 differences
+orders: 3042 incremental rows, 0 differences
+payments: 3633 incremental rows, 0 differences
+daily_revenue: 120 incremental rows, 0 differences

@@ -1,0 +1,5 @@
+order_date,payment_method,actual_count,expected_count,actual,expected
+2018-04-13,bank_transfer,42,52,1461.00,1592.00
+2018-04-13,coupon,48,57,805.00,944.00
+2018-04-13,credit_card,240,279,7862.00,9086.00
+2018-04-13,gift_card,30,40,1059.00,1324.00
